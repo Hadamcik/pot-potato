@@ -1,0 +1,19 @@
+[package]
+name = "pot-potato"
+version = "0.1.0"
+edition = "2024"
+license = "0BSD"
+
+[[bin]]
+name = "pot-potato"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+chia-wallet-sdk = { version = "0.31", features = ["action-layer", "offer-compression", "rustls"] }
+clap = { version = "4", features = ["derive"] }
+hex = "0.4"
+rue-compiler = "0.4"
+rue-diagnostic = "0.4"
+rue-options = "0.4"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
