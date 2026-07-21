@@ -1,2 +1,5 @@
 /target/
+/.potato-cache/
+/.idea/
+/.ai/
 .DS_Store

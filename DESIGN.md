@@ -7,13 +7,15 @@ reads chain state and assembles spend bundles. Anything it does, you could do by
 against a public full node.
 
 This document explains the mechanics and maps each one to the code. It is meant to be
-read alongside the four source files:
+read alongside these source files:
 
 - [`potato.rue`](potato.rue) — the on-chain puzzle (the entire game)
 - [`src/potato.rs`](src/potato.rs) — puzzle currying, spends, state reconstruction
 - [`src/royalty_node.rs`](src/royalty_node.rs) — the royalty payout tree
 - [`src/chain.rs`](src/chain.rs) — coinset client and the chain walker
-- [`src/main.rs`](src/main.rs) — the four commands
+- [`src/sage.rs`](src/sage.rs) — the minimal Sage RPC bridge
+- [`src/snatch_chain.rs`](src/snatch_chain.rs) — atomic chain construction and validation
+- [`src/main.rs`](src/main.rs) — CLI entry points
 
 ## Constants
 
@@ -131,6 +133,13 @@ excess XCH becomes transaction fee.
 → `Command::Snatch` in `src/main.rs`; `create_security_coin` / `spend_security_coin`
 (chia-wallet-sdk); `PotatoCoin::{spend, announcement_id}` in `src/potato.rs`;
 `parse_offer` in `src/main.rs`.
+
+The `snatch-chain` variant asserts every sequential potato announcement from one security
+coin and immediately spends each successor except the final one as an ephemeral coin. It
+independently executes and inspects the completed signed bundle under Chia consensus rules
+before its optional one-shot broadcast.
+
+→ `Command::SnatchChain` in `src/main.rs`; `src/snatch_chain.rs`; [CHAIN.md](CHAIN.md).
 
 ## 5. Two constructions, performed inside the coin
 
