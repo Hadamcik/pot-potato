@@ -104,6 +104,19 @@ impl RoyaltyNode {
             + self.children.iter().map(|c| c.total_amount()).sum::<u64>()
     }
 
+    pub fn amount_for(&self, recipient: Bytes32) -> u64 {
+        self.direct_payments
+            .iter()
+            .filter(|(puzzle_hash, _)| *puzzle_hash == recipient)
+            .map(|(_, amount)| *amount)
+            .sum::<u64>()
+            + self
+                .children
+                .iter()
+                .map(|child| child.amount_for(recipient))
+                .sum::<u64>()
+    }
+
     pub fn set_coin_and_compute_children(&mut self, coin: Coin) -> Result<()> {
         self.coin = Some(coin);
         let mut ctx = SpendContext::new();
@@ -167,7 +180,7 @@ impl RoyaltyNode {
             .skip(1)
             .filter_map(|c| {
                 if let Condition::CreateCoin(cc) = c {
-                    Some(cc.clone())
+                    Some(*cc)
                 } else {
                     None
                 }

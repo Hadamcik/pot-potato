@@ -215,7 +215,7 @@ pub fn potato_from_parent_spend(
 }
 
 /// On-chain potato coin tracker.
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct PotatoCoin {
     coin: Coin,
     potato: Potato<NodePtr>,
@@ -238,6 +238,10 @@ impl PotatoCoin {
 
     pub fn royalty_coin(&self) -> Option<Coin> {
         self.royalty_tree.coin
+    }
+
+    pub fn royalty_amount_for(&self, recipient: Bytes32) -> u64 {
+        self.royalty_tree.amount_for(recipient)
     }
 
     /// Bootstrap amount-0 potato and spend it, producing the first ClawbackV2 potato.
