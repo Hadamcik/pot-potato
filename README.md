@@ -125,7 +125,7 @@ Increase `--hops` and set caps that cover every hop and the complete offer plus 
   --broadcast
 ```
 
-The conservative measured maximum is 32 hops. Always preview the same hop count and caps
+The conservative measured maximum is 100 hops. Always preview the same hop count and caps
 immediately before broadcasting. See [CHAIN.md](CHAIN.md) for the complete validation,
 cost, economics, recovery, and covenant-assumption details.
 
