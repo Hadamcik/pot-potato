@@ -16,7 +16,7 @@ use chia_wallet_sdk::types::tree_hash_notarized_payment;
 
 use crate::potato::{PRICE, PotatoCoin, TIME_LOCK};
 
-pub const MAX_CHAIN_HOPS: u32 = 32;
+pub const MAX_CHAIN_HOPS: u32 = 100;
 pub const TIME_LOCK_BUFFER: u64 = 120;
 
 #[derive(Debug, Clone)]
@@ -315,10 +315,12 @@ pub fn audit_completed_bundle(
             anyhow::anyhow!("consensus execution rejected completed bundle: {:?}", err.1)
         })?;
 
-    let cost_cap = max_cost / 4;
+    // Chia limits one spend bundle to half a block. Keep another 10% of a full block
+    // in reserve for Sage input selection and variation from the measured simulator.
+    let cost_cap = max_cost / 5 * 2;
     if conditions.cost > cost_cap {
         bail!(
-            "bundle CLVM cost {} exceeds conservative quarter-block cap {cost_cap}",
+            "bundle CLVM cost {} exceeds conservative two-fifths-block cap {cost_cap}",
             conditions.cost
         );
     }
@@ -781,7 +783,7 @@ mod tests {
         simulate_exact_bundle(&bundle, &audit, &quote, security_coin)?;
         let states = simulator.new_transaction(bundle)?;
         assert!(states.contains_key(&quote.final_state.coin().coin_id()));
-        assert!(audit.cost < TESTNET11_CONSTANTS.max_block_cost_clvm / 4);
+        assert!(audit.cost < TESTNET11_CONSTANTS.max_block_cost_clvm / 5 * 2);
         eprintln!(
             "measured signed {MAX_CHAIN_HOPS}-hop bundle cost: {}",
             audit.cost

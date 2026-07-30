@@ -7,11 +7,16 @@ never requests or reads a seed phrase or wallet private key.
 
 ## Limits and validation
 
-The measured hop limit is **32**. A signed 32-hop simulator round starting from a
-deliberately collapsed royalty history measures **1,164,797,941 CLVM cost**, about 10.59%
-of Chia's 11,000,000,000 block limit. Runtime validation also rejects a completed bundle
-above one quarter of a block. The remaining gap leaves margin for different Sage offer
-input counts; raising the limit further requires new worst-case measurements.
+The conservative measured hop limit is **100**. A signed 100-hop simulator round starting
+from a deliberately collapsed royalty history measures **3,598,628,509 CLVM cost**, about
+32.72% of Chia's 11,000,000,000 block limit. Chia permits a single spend bundle to consume
+at most half a block. Runtime validation uses a stricter two-fifths-block cap
+(4,400,000,000), leaving margin for different Sage offer input counts and other variation.
+
+A measured 150-hop one-input simulator bundle costs 5,388,774,228 (48.99% of a block),
+which is too close to the single-bundle ceiling for safe real-world use. A 200-hop bundle
+is rejected with `CostExceeded`. Raising the limit beyond 100 therefore requires a
+different construction or new evidence that preserves adequate funding-input margin.
 
 Every run requires a per-hop cap (`--max-hop-xch`) and a gross-offer-plus-fee cap
 (`--max-total-xch`). `--fee-xch` must not exceed `--max-fee-xch`; both default to zero.
